@@ -26,18 +26,57 @@ Patient *findPatient(vector<Patient *> &patients, string id)
 
         if (midId == id)
         {
-            return patients[mid];   // found it
+            return patients[mid]; // found it
         }
         else if (midId < id)
         {
-            low = mid + 1;          // the ID must be in the right half
+            low = mid + 1; // the ID must be in the right half
         }
         else
         {
-            high = mid - 1;         // the ID must be in the left half
+            high = mid - 1; // the ID must be in the left half
         }
     }
-    return nullptr;                 // not in the vector
+    return nullptr; // not in the vector
+}
+
+// compareLocations helper function
+// Inputs: location a and location b
+// Returns true if location a's ID comes before location b's ID alphabetically
+// Used to sort the locations vector by ID
+bool compareLocations(Location *a, Location *b)
+{
+    return a->getId() < b->getId();
+}
+
+// findLocation helper function
+// Inputs: locations (vector of Location pointers, sorted by ID), id (string)
+// Uses binary search to find the location with the given ID
+// Returns a pointer to the location, or nullptr if not found
+Location *findLocation(vector<Location *> &locations, string id)
+{
+    int low = 0;
+    int high = locations.size() - 1;
+
+    while (low <= high)
+    {
+        int mid = (low + high) / 2;
+        string midId = locations[mid]->getId();
+
+        if (midId == id)
+        {
+            return locations[mid]; // found it
+        }
+        else if (midId < id)
+        {
+            low = mid + 1; // the ID must be in the right half
+        }
+        else
+        {
+            high = mid - 1; // the ID must be in the left half
+        }
+    }
+    return nullptr; // not in the vector
 }
 
 // searchPatient helper function
@@ -59,6 +98,48 @@ void searchPatient(vector<Patient *> &patients)
     {
         cout << "Patient not found" << endl;
     }
+}
+
+// searchLocation helper function
+// Inputs: locations (vector of Location pointers, sorted by ID)
+// Takes user input for location ID and uses binary search to find the location
+// If location is found, prints location info
+void searchLocation(vector<Location *> &locations)
+{
+    string id;
+    cout << "Enter location ID: ";
+    cin >> id;
+    Location *l = findLocation(locations, id);
+    if (l != nullptr)
+    {
+        cout << "Location found" << endl;
+        l->printAllLocationInfo();
+    }
+    else
+    {
+        cout << "Location not found" << endl;
+    }
+}
+
+// searchEncounter helper function
+// Inputs: encounters (vector<Encounter *>)
+// Takes user input for encounter ID and searches for encounter in encounters vector
+// If encounter is found, prints encounter info
+void searchEncounter(vector<Encounter *> &encounters)
+{
+    string id;
+    cout << "Enter encounter ID: ";
+    cin >> id;
+    for (Encounter *e : encounters)
+    {
+        if (e->getId() == id)
+        {
+            cout << "Encounter found" << endl;
+            e->printAllEncounterInfo();
+            return;
+        }
+    }
+    cout << "Encounter not found" << endl;
 }
 
 // main function
@@ -83,14 +164,15 @@ int main()
     // ---------------- LOCATION OBJECTS ----------------
     // turns each line in Location data into a Location object
     vector<string> locationLines = loadFile("data/MimicLocation.ndjson");
-    unordered_map<string, Location *> locations;
+    vector<Location *> locations; // CHANGED: vector instead of map
     for (string line : locationLines)
     {
         json j = json::parse(line);
         string id = j["id"];
         string name = j.value("name", "unknown");
-        locations[id] = new Location(id, name);
+        locations.push_back(new Location(id, name)); // CHANGED: push_back
     }
+    sort(locations.begin(), locations.end(), compareLocations); // NEW: sort by ID
     cout << "Created " << locations.size() << " locations" << endl;
 
     // ---------------- ENCOUNTER OBEJECTS  ----------------
@@ -110,7 +192,7 @@ int main()
 
         // skip this encounter if its patient isn't in vector
         Patient *p = findPatient(patients, patientId); // binary search instead of hash map lookup
-        if (p == nullptr)   // patient not found
+        if (p == nullptr)                              // patient not found
         {
             skipped++;
             continue;
@@ -127,10 +209,11 @@ int main()
             {
                 string locRef = loc["location"]["reference"];
                 string locId = locRef.substr(locRef.find('/') + 1);
-                if (locations.find(locId) != locations.end())
+                Location *l = findLocation(locations, locId); // binary search instead of hash map lookup
+                if (l != nullptr)                             // location found
                 {
-                    e->addLocation(locations[locId]);
-                    locations[locId]->addEncounter(e);
+                    e->addLocation(l);
+                    l->addEncounter(e);
                 }
             }
         }
@@ -157,12 +240,10 @@ int main()
             searchPatient(patients);
             break;
         case 2:
-            cout << "Search by location is not yet implemented." << endl;
-            // TO DO: implement search by location
+            searchLocation(locations);
             break;
         case 3:
-            cout << "Search by encounter is not yet implemented." << endl;
-            // TO DO: implement search by encounter
+            searchEncounter(encounters);
             break;
         case 4:
             for (Patient *p : patients)
@@ -171,9 +252,8 @@ int main()
             }
             break;
         case 5:
-            for (auto pair : locations)
+            for (Location *l : locations)
             {
-                Location *l = pair.second;
                 l->printAbbreviatedLocationInfo();
             }
             break;
