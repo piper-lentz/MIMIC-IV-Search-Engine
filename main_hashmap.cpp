@@ -1,5 +1,6 @@
 #include "graph.h"
 #include <chrono>
+#include <fstream>
 
 // searchPatient helper function
 // Inputs: patients (unordered_map<string, Patient *>)
@@ -63,6 +64,112 @@ void searchEncounter(vector<Encounter *> &encounters)
     }
     cout << "Encounter not found" << endl;
 }
+
+// writeCsvField helper function
+// Inputs: output (ostream), value (string)
+// Writes string to output ostream, handling double quotes
+void writeCsvField(ostream &output, const string &value)
+{
+    output << '"';
+    for (char character : value)
+    {
+        if (character == '"')
+        {
+            output << '"';
+        }
+        output << character;
+    }
+    output << '"';
+}
+
+// savePatientResults helper function
+// Inputs: matches (vector<Patient *>), filename (string)
+// Outputs: boolean
+// Writes patient search results to file at filename in CSV format
+// Returns true if the results were saved successfully, false otherwise
+bool savePatientResults(const vector<Patient *> &matches, const string &filename)
+{
+    ofstream output(filename);
+    if (!output)
+    {
+        return false;
+    }
+
+    output << "patient_id,gender,birth_date,encounter_count\n";
+
+    for (Patient *p : matches)
+    {
+        writeCsvField(output, p->getId());
+        output << ',';
+        writeCsvField(output, p->getGender());
+        output << ',';
+        writeCsvField(output, p->getBirthDate());
+        output << ',' << p->getEncounterCount() << '\n';
+    }
+
+    output.close();
+    return static_cast<bool>(output);
+}
+
+// saveToFile helper function
+// Inputs: matches (vector<Patient *>), field (string)
+// Calls helper function savePatientResults on matches, with filename based on field
+void saveToFile(const vector<Patient *> &matches, const string field)
+{
+    const string filename = "patient_search_results_" + field + ".csv";
+    cout << "Save results to " << filename
+         << " (replaces any existing file) [y/n]? ";
+
+    string answer;
+    if (cin >> answer && (answer == "y" || answer == "Y"))
+    {
+        if (savePatientResults(matches, filename))
+        {
+            cout << "Results saved to " << filename << endl;
+        }
+        else
+        {
+            cout << "Could not save results to " << filename << endl;
+        }
+    }
+}
+
+// searchPatientsByGender helper function
+// Inputs: patients (unordered_map<string, Patient *>)
+// Takes user input for patient gender and searches for patients in patients map
+// For all patients that are found, prints patient info
+// Calls helper function saveToFile on resulting matches
+void searchPatientsByGender(unordered_map<string, Patient *> &patients)
+{
+    string gender;
+    cout << "Enter patient gender (female, male, other, unknown): ";
+    if (!(cin >> gender))
+    {
+        return;
+    }
+
+    vector<Patient *> matches;
+    for (const auto &entry : patients)
+    {
+        Patient *p = entry.second;
+        if (p->getGender() == gender)
+        {
+            p->printAbbreviatedPatientInfo();
+            matches.push_back(p);
+        }
+    }
+
+    if (matches.empty())
+    {
+        cout << "No patients found for that gender." << endl;
+        return;
+    }
+
+    cout << "Matching patients: " << matches.size() << endl;
+
+    saveToFile(matches, gender);
+}
+
 
 // main function
 int main(int argc, char *argv[])
@@ -171,6 +278,7 @@ int main(int argc, char *argv[])
         cout << "3. Search by encounter" << endl;
         cout << "4. Print all patients" << endl;
         cout << "5. Print all locations" << endl;
+        cout << "6. Search patients by gender" << endl;
         cout << "0. Exit" << endl;
         int command;
         cin >> command;
@@ -198,6 +306,9 @@ int main(int argc, char *argv[])
                 Location *l = pair.second;
                 l->printAbbreviatedLocationInfo();
             }
+            break;
+        case 6:
+            searchPatientsByGender(patients);
             break;
         case 0:
             cout << "Exiting program." << endl;
