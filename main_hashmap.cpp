@@ -1,5 +1,6 @@
 #include "graph.h"
 #include <chrono>
+#include <fstream>
 
 // searchPatient helper function
 // Inputs: patients (unordered_map<string, Patient *>)
@@ -63,6 +64,91 @@ void searchEncounter(vector<Encounter *> &encounters)
     }
     cout << "Encounter not found" << endl;
 }
+
+void writeCsvField(ostream &output, const string &value)
+{
+    output << '"';
+    for (char character : value)
+    {
+        if (character == '"')
+        {
+            output << '"';
+        }
+        output << character;
+    }
+    output << '"';
+}
+
+bool savePatientResults(const vector<Patient *> &matches, const string &filename)
+{
+    ofstream output(filename);
+    if (!output)
+    {
+        return false;
+    }
+
+    output << "patient_id,gender,birth_date,encounter_count\n";
+
+    for (Patient *p : matches)
+    {
+        writeCsvField(output, p->getId());
+        output << ',';
+        writeCsvField(output, p->getGender());
+        output << ',';
+        writeCsvField(output, p->getBirthDate());
+        output << ',' << p->getEncounterCount() << '\n';
+    }
+
+    output.close();
+    return static_cast<bool>(output);
+}
+
+    void searchPatientsByGender(unordered_map<string, Patient *> &patients)
+{
+    string gender;
+    cout << "Enter patient gender (female, male, other, unknown): ";
+    if (!(cin >> gender))
+    {
+        return;
+    }
+
+    vector<Patient *> matches;
+    for (const auto &entry : patients)
+    {
+        Patient *p = entry.second;
+        if (p->getGender() == gender)
+        {
+            p->printAbbreviatedPatientInfo();
+            matches.push_back(p);
+        }
+    }
+
+    if (matches.empty())
+    {
+        cout << "No patients found for that gender." << endl;
+        return;
+    }
+
+    cout << "Matching patients: " << matches.size() << endl;
+
+    const string filename = "patient_search_results.csv";
+    cout << "Save results to " << filename
+         << " (replaces any existing file) [y/n]? ";
+
+    string answer;
+    if (cin >> answer && (answer == "y" || answer == "Y"))
+    {
+        if (savePatientResults(matches, filename))
+        {
+            cout << "Results saved to " << filename << endl;
+        }
+        else
+        {
+            cout << "Could not save results to " << filename << endl;
+        }
+    }
+}
+
 
 // main function
 int main(int argc, char *argv[])
@@ -171,6 +257,7 @@ int main(int argc, char *argv[])
         cout << "3. Search by encounter" << endl;
         cout << "4. Print all patients" << endl;
         cout << "5. Print all locations" << endl;
+        cout << "6. Search patients by gender" << endl;
         cout << "0. Exit" << endl;
         int command;
         cin >> command;
@@ -199,6 +286,10 @@ int main(int argc, char *argv[])
                 l->printAbbreviatedLocationInfo();
             }
             break;
+        case 6:
+            searchPatientsByGender(patients);
+            // call function I implemented
+            break;
         case 0:
             cout << "Exiting program." << endl;
             running = false;
@@ -210,3 +301,7 @@ int main(int argc, char *argv[])
 
     return 0;
 }
+
+//create a function that saves the results of the search to a file. 
+//implement one search function for patient that searches by something other than ID. Example: Gender
+//put git in terminal to push git changes.
