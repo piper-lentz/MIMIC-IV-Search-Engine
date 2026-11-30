@@ -1,4 +1,5 @@
 #include "graph.h"
+#include <chrono>
 
 // searchPatient helper function
 // Inputs: patients (unordered_map<string, Patient *>)
@@ -64,11 +65,22 @@ void searchEncounter(vector<Encounter *> &encounters)
 }
 
 // main function
-int main()
+int main(int argc, char *argv[])
 {
-    // ---------------- PATIENT OBJECTS ---------------- 
+    // if a folder is given (e.g. ./program_hashmap data_small), run in benchmark mode
+    string folder = "data";
+    bool benchmark = false;
+    if (argc > 1)
+    {
+        folder = argv[1];
+        benchmark = true;
+    }
+
+    auto start = chrono::steady_clock::now(); // start timer
+
+    // ---------------- PATIENT OBJECTS ----------------
     // turns each line in Patient data into a Patient object
-    vector<string> patientLines = loadFile("data/MimicPatient.ndjson");
+    vector<string> patientLines = loadFile(folder + "/MimicPatient.ndjson");
     unordered_map<string, Patient *> patients;
     for (string line : patientLines)
     {
@@ -81,9 +93,9 @@ int main()
     }
     cout << "Created " << patients.size() << " patients" << endl;
 
-    // ---------------- LOCATION OBJECTS ---------------- 
+    // ---------------- LOCATION OBJECTS ----------------
     // turns each line in Location data into a Location object
-    vector<string> locationLines = loadFile("data/MimicLocation.ndjson");
+    vector<string> locationLines = loadFile(folder + "/MimicLocation.ndjson");
     unordered_map<string, Location *> locations;
     for (string line : locationLines)
     {
@@ -94,10 +106,10 @@ int main()
     }
     cout << "Created " << locations.size() << " locations" << endl;
 
-    // ---------------- ENCOUNTER OBEJECTS  ---------------- 
+    // ---------------- ENCOUNTER OBEJECTS  ----------------
     // for each line in Encounter data, build one Encounter object
     // then connect it to its patient and its locations
-    vector<string> encounterLines = loadFile("data/MimicEncounter.ndjson");
+    vector<string> encounterLines = loadFile(folder + "/MimicEncounter.ndjson");
     vector<Encounter *> encounters;
     int skipped = 0;
     for (string line : encounterLines)
@@ -118,8 +130,8 @@ int main()
         Patient *p = patients[patientId]; // gets patient out of map
 
         // create encounter and connect it to its patient
-        Encounter *e = new Encounter(id, p);    
-        p->addEncounter(e);                  
+        Encounter *e = new Encounter(id, p);
+        p->addEncounter(e);
 
         // connect encounter to each of its locations
         if (j.contains("location"))
@@ -138,6 +150,16 @@ int main()
         encounters.push_back(e);
     }
     cout << "Created " << encounters.size() << " encounters; skipped " << skipped << endl;
+    // end timer
+    auto end = chrono::steady_clock::now(); // stop timer
+    double ms = chrono::duration<double, milli>(end - start).count();
+    cout << "Build time: " << ms << " ms" << endl;
+
+    // in benchmark mode, exit instead of showing the menu
+    if (benchmark)
+    {
+        return 0;
+    }
 
     // main program loop
     bool running = true;
@@ -154,35 +176,35 @@ int main()
         cin >> command;
         switch (command)
         {
-            case 1:
-                searchPatient(patients);
-                break;
-            case 2:
-                searchLocation(locations);
-                break;
-            case 3: 
-                searchEncounter(encounters);
-                break;
-            case 4:
-                for (auto pair : patients)
-                {
-                    Patient *p = pair.second;
-                    p->printAbbreviatedPatientInfo();
-                }
-                break;
-            case 5:
-                for (auto pair : locations) 
-                {
-                    Location* l = pair.second;
-                    l->printAbbreviatedLocationInfo();
-                }
-                break;
-            case 0:
-                cout << "Exiting program." << endl;
-                running = false;
-                break;
-            default:
-                cout << "Invalid command." << endl;
+        case 1:
+            searchPatient(patients);
+            break;
+        case 2:
+            searchLocation(locations);
+            break;
+        case 3:
+            searchEncounter(encounters);
+            break;
+        case 4:
+            for (auto pair : patients)
+            {
+                Patient *p = pair.second;
+                p->printAbbreviatedPatientInfo();
+            }
+            break;
+        case 5:
+            for (auto pair : locations)
+            {
+                Location *l = pair.second;
+                l->printAbbreviatedLocationInfo();
+            }
+            break;
+        case 0:
+            cout << "Exiting program." << endl;
+            running = false;
+            break;
+        default:
+            cout << "Invalid command." << endl;
         }
     }
 

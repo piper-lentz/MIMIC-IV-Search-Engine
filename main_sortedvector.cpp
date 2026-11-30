@@ -1,5 +1,6 @@
 #include "graph.h"
 #include <algorithm>
+#include <chrono>
 
 // comparePatients helper function
 // Inputs: patient a and patient b
@@ -143,11 +144,22 @@ void searchEncounter(vector<Encounter *> &encounters)
 }
 
 // main function
-int main()
+int main(int argc, char *argv[])
 {
+    // if a folder is given (e.g. ./program_sorted data_small), run in benchmark mode
+    string folder = "data";
+    bool benchmark = false;
+    if (argc > 1)
+    {
+        folder = argv[1];
+        benchmark = true;
+    }
+
+    auto start = chrono::steady_clock::now(); // start timer
+
     // ---------------- PATIENT OBJECTS ----------------
     // turns each line in Patient data into a Patient object
-    vector<string> patientLines = loadFile("data/MimicPatient.ndjson");
+    vector<string> patientLines = loadFile(folder + "/MimicPatient.ndjson");
     vector<Patient *> patients;
     for (string line : patientLines)
     {
@@ -163,7 +175,7 @@ int main()
 
     // ---------------- LOCATION OBJECTS ----------------
     // turns each line in Location data into a Location object
-    vector<string> locationLines = loadFile("data/MimicLocation.ndjson");
+    vector<string> locationLines = loadFile(folder + "/MimicLocation.ndjson");
     vector<Location *> locations; // CHANGED: vector instead of map
     for (string line : locationLines)
     {
@@ -178,7 +190,7 @@ int main()
     // ---------------- ENCOUNTER OBEJECTS  ----------------
     // for each line in Encounter data, build one Encounter object
     // then connect it to its patient and its locations
-    vector<string> encounterLines = loadFile("data/MimicEncounter.ndjson");
+    vector<string> encounterLines = loadFile(folder + "/MimicEncounter.ndjson");
     vector<Encounter *> encounters;
     int skipped = 0;
     for (string line : encounterLines)
@@ -220,6 +232,17 @@ int main()
         encounters.push_back(e);
     }
     cout << "Created " << encounters.size() << " encounters; skipped " << skipped << endl;
+
+    // end timer
+    auto end = chrono::steady_clock::now(); // stop timer
+    double ms = chrono::duration<double, milli>(end - start).count();
+    cout << "Build time: " << ms << " ms" << endl;
+
+    // in benchmark mode, exit instead of showing the menu
+    if (benchmark)
+    {
+        return 0;
+    }
 
     // main program loop
     bool running = true;

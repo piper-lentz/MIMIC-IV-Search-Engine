@@ -5,3 +5,7 @@ a.out
 *.o
 .DS_Store
 .vscode/
+
+data_small/
+data_medium/
+data_large/
