@@ -65,6 +65,9 @@ void searchEncounter(vector<Encounter *> &encounters)
     cout << "Encounter not found" << endl;
 }
 
+// writeCsvField helper function
+// Inputs: output (ostream), value (string)
+// Writes string to output ostream, handling double quotes
 void writeCsvField(ostream &output, const string &value)
 {
     output << '"';
@@ -79,6 +82,11 @@ void writeCsvField(ostream &output, const string &value)
     output << '"';
 }
 
+// savePatientResults helper function
+// Inputs: matches (vector<Patient *>), filename (string)
+// Outputs: boolean
+// Writes patient search results to file at filename in CSV format
+// Returns true if the results were saved successfully, false otherwise
 bool savePatientResults(const vector<Patient *> &matches, const string &filename)
 {
     ofstream output(filename);
@@ -103,7 +111,35 @@ bool savePatientResults(const vector<Patient *> &matches, const string &filename
     return static_cast<bool>(output);
 }
 
-    void searchPatientsByGender(unordered_map<string, Patient *> &patients)
+// saveToFile helper function
+// Inputs: matches (vector<Patient *>), field (string)
+// Calls helper function savePatientResults on matches, with filename based on field
+void saveToFile(const vector<Patient *> &matches, const string field)
+{
+    const string filename = "patient_search_results_" + field + ".csv";
+    cout << "Save results to " << filename
+         << " (replaces any existing file) [y/n]? ";
+
+    string answer;
+    if (cin >> answer && (answer == "y" || answer == "Y"))
+    {
+        if (savePatientResults(matches, filename))
+        {
+            cout << "Results saved to " << filename << endl;
+        }
+        else
+        {
+            cout << "Could not save results to " << filename << endl;
+        }
+    }
+}
+
+// searchPatientsByGender helper function
+// Inputs: patients (unordered_map<string, Patient *>)
+// Takes user input for patient gender and searches for patients in patients map
+// For all patients that are found, prints patient info
+// Calls helper function saveToFile on resulting matches
+void searchPatientsByGender(unordered_map<string, Patient *> &patients)
 {
     string gender;
     cout << "Enter patient gender (female, male, other, unknown): ";
@@ -131,22 +167,7 @@ bool savePatientResults(const vector<Patient *> &matches, const string &filename
 
     cout << "Matching patients: " << matches.size() << endl;
 
-    const string filename = "patient_search_results.csv";
-    cout << "Save results to " << filename
-         << " (replaces any existing file) [y/n]? ";
-
-    string answer;
-    if (cin >> answer && (answer == "y" || answer == "Y"))
-    {
-        if (savePatientResults(matches, filename))
-        {
-            cout << "Results saved to " << filename << endl;
-        }
-        else
-        {
-            cout << "Could not save results to " << filename << endl;
-        }
-    }
+    saveToFile(matches, gender);
 }
 
 
@@ -288,7 +309,6 @@ int main(int argc, char *argv[])
             break;
         case 6:
             searchPatientsByGender(patients);
-            // call function I implemented
             break;
         case 0:
             cout << "Exiting program." << endl;
@@ -301,7 +321,3 @@ int main(int argc, char *argv[])
 
     return 0;
 }
-
-//create a function that saves the results of the search to a file. 
-//implement one search function for patient that searches by something other than ID. Example: Gender
-//put git in terminal to push git changes.
