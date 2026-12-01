@@ -1,13 +1,36 @@
 # MIMIC-IV-Search-Engine
-This program is a search engine for the MIMIC-IV database, which contains clinical data for thousands of anonymized patients admitted to the Beth Israel Deaconess Medical Center in Boston (Bennett et al. 2025). With this program, you can search for patient records using patient IDs, clinical diagnoses, and demographic data. We use graph data structures to store the data so it can be quickly searched. 
+This program is a search engine for the MIMIC-IV database, which contains clinical data for thousands of anonymized patients admitted to the Beth Israel Deaconess Medical Center in Boston (Bennett et al. 2025).
+
+## Build and Run Commands
+
+To run the hashmap version:
+
+    g++ -std=c++17 -O2 main_hashmap.cpp -o program_hashmap
+
+    ./program_hashmap
+
+To run the sorted vector version:
+
+    g++ -std=c++17 -O2 main_sortedvector.cpp -o program_sortedvector
+
+    ./program_sortedvector
+
+To generate benchmarking data:
+
+    python data_generator.py <num_patients> <num_locations> <output_folder>
+
+To run benchmarking tests:
+
+    ./program_hashmap <output_folder>
+    ./program_sortedvector <output_folder>
 
 ## Inputs
 
-The necessary input files for data can be found in the /data directory.
+The MIMIC-IV sample input files for data can be found in the */data* directory.
 
 ### Example Test Cases:
 
-Setup
+Setup:
 
     Load data/MimicPatient.ndjson: Read 100 lines
     Created 100 patients
@@ -15,8 +38,9 @@ Setup
     Created 31 locations
     Load data/MimicEncounter.ndjson: Read 275 lines
     Created 275 encounters; skipped 0
+    Build time: 65.4971 ms
 
-Search for patient ID
+Test filtering by gender:
 
     Select from the following options: 
     1. Search by patient
@@ -24,25 +48,187 @@ Search for patient ID
     3. Search by encounter
     4. Print all patients
     5. Print all locations
+    6. Search patients by gender
     0. Exit
-    > 1
-    Enter patient ID: 
-    > 74a2fd87-885b-5eca-9f8b-9141915dba51
-    Patient found
+    6
+    Enter patient gender (female, male, other, unknown): female
+    ==== Patient ID: 3bbb6aec-41a3-5825-b6cf-422832002f96 ====
+    Gender: female
+    Birth Date: 2070-10-12
+    Number of Encounters: 1
+    ==== Patient ID: 0a8eebfd-a352-522e-89f0-1d4a13abdebc ====
+    Gender: female
+    Birth Date: 2128-05-06
+    Number of Encounters: 4
+    ==== Patient ID: a5d4cb17-db8d-574b-bd88-71473088fd9a ====
+    Gender: female
+    Birth Date: 2145-08-05
+    Number of Encounters: 12
+    ==== Patient ID: fa5fbf9c-23e3-5ef3-9cfb-24d20a950314 ====
+    Gender: female
+    Birth Date: 2097-10-25
+    Number of Encounters: 10
+    ==== Patient ID: 91e0e410-0782-5478-90e0-1bedc3aa1525 ====
+    Gender: female
+    Birth Date: 2052-09-27
+    Number of Encounters: 1
+    ==== Patient ID: adde1635-3110-5e92-b9f0-7a6d845a1784 ====
+    Gender: female
+    Birth Date: 2079-03-10
+    Number of Encounters: 10
+    ==== Patient ID: 76202c51-1b9d-5cc2-a7bc-3dfb2ac3ab32 ====
+    Gender: female
+    Birth Date: 2055-10-08
+    Number of Encounters: 2
+    ==== Patient ID: b9a9ae7b-2455-59fe-938d-ce19ef360dd1 ====
+    Gender: female
+    Birth Date: 2067-09-07
+    Number of Encounters: 3
+    ==== Patient ID: cd462e42-c070-5235-ae76-c37733a451be ====
+    Gender: female
+    Birth Date: 2103-06-09
+    Number of Encounters: 1
+    ==== Patient ID: 7ec7078a-0593-5a99-9862-ebbff47fd1c5 ====
+    Gender: female
+    Birth Date: 2073-02-19
+    Number of Encounters: 1
+    ==== Patient ID: e1de99bc-3bc5-565e-9ee6-69675b9cc267 ====
+    Gender: female
+    Birth Date: 2075-07-14
+    Number of Encounters: 7
+    ==== Patient ID: 752d15e2-bd27-52ed-b055-ed79edb86aba ====
+    Gender: female
+    Birth Date: 2058-12-28
+    Number of Encounters: 1
+    ==== Patient ID: 53b0f2d8-24dc-5c82-903c-1bf98e510e96 ====
+    Gender: female
+    Birth Date: 2074-08-10
+    Number of Encounters: 1
+    ==== Patient ID: 27980ad8-77b7-5360-b211-bf4fac9c468c ====
+    Gender: female
+    Birth Date: 2055-10-29
+    Number of Encounters: 3
+    ==== Patient ID: a6e7e991-6801-5425-b435-4ca6b7decfcc ====
+    Gender: female
+    Birth Date: 2102-11-18
+    Number of Encounters: 2
+    ==== Patient ID: f3fc719c-f6e0-5c27-a18f-b4e5afaf279b ====
+    Gender: female
+    Birth Date: 2104-02-27
+    Number of Encounters: 2
+    ==== Patient ID: 807d2a03-9c57-55e3-a443-09fc8f1de866 ====
+    Gender: female
+    Birth Date: 2106-08-21
+    Number of Encounters: 1
+    ==== Patient ID: 8c3ba37b-ba80-576a-8028-5a58eccb6156 ====
+    Gender: female
+    Birth Date: 2119-06-15
+    Number of Encounters: 1
+    ==== Patient ID: 88fcbf73-7d80-52ae-8f11-ee73c71df69b ====
+    Gender: female
+    Birth Date: 2061-01-30
+    Number of Encounters: 1
     ==== Patient ID: 74a2fd87-885b-5eca-9f8b-9141915dba51 ====
     Gender: female
     Birth Date: 2070-04-05
     Number of Encounters: 1
-    ==== Encounter ID: 6ffa821c-2cf3-58c5-aa96-7436930d6bf2 ====
-    Number of Locations: 3
-        ==== Location ID: 501cd59a-cd8a-5f98-8298-2ca9c897d59f ====
-        Location Name: Emergency Department
-        ==== Location ID: 77b3f959-fa2c-5599-8713-a86815b29a4a ====
-        Location Name: Medical Intensive Care Unit (MICU)
-        ==== Location ID: 0483cba3-574b-58e3-a6a1-2eec0f3b707a ====
-        Location Name: Med/Surg
+    ==== Patient ID: 2955c958-192a-50eb-b59d-23a29d7d374e ====
+    Gender: female
+    Birth Date: 2120-07-03
+    Number of Encounters: 3
+    ==== Patient ID: d378a59b-aa80-5bc5-812a-7d59b26e7df4 ====
+    Gender: female
+    Birth Date: 2069-07-01
+    Number of Encounters: 1
+    ==== Patient ID: aeda7084-be35-510e-b171-f00596aed99f ====
+    Gender: female
+    Birth Date: 2106-01-14
+    Number of Encounters: 2
+    ==== Patient ID: 28dcf33b-0c52-587f-83ad-2a3270976719 ====
+    Gender: female
+    Birth Date: 2083-04-10
+    Number of Encounters: 5
+    ==== Patient ID: 71a27b6b-5e41-509f-83a8-8f47e8fb8d78 ====
+    Gender: female
+    Birth Date: 2071-02-05
+    Number of Encounters: 2
+    ==== Patient ID: e5408569-9931-5afe-b62d-4175e6b44784 ====
+    Gender: female
+    Birth Date: 2062-02-12
+    Number of Encounters: 1
+    ==== Patient ID: 77e10fd0-6a1c-5547-a130-fae1341acf36 ====
+    Gender: female
+    Birth Date: 2062-06-05
+    Number of Encounters: 7
+    ==== Patient ID: 24450f28-a039-57d8-95c9-d7ba5508ecd4 ====
+    Gender: female
+    Birth Date: 2119-12-30
+    Number of Encounters: 3
+    ==== Patient ID: 73eac996-32e6-5b25-96fb-7d7414180af9 ====
+    Gender: female
+    Birth Date: 2094-07-30
+    Number of Encounters: 3
+    ==== Patient ID: 5f74c4bf-681e-5123-ab4d-225c72be4f9f ====
+    Gender: female
+    Birth Date: 2059-06-12
+    Number of Encounters: 1
+    ==== Patient ID: 4c9069e4-486b-53a6-8a49-b8520d49ef7e ====
+    Gender: female
+    Birth Date: 2064-04-11
+    Number of Encounters: 1
+    ==== Patient ID: 740b7686-fa6d-5574-9779-f17ed7661cbe ====
+    Gender: female
+    Birth Date: 2031-08-04
+    Number of Encounters: 1
+    ==== Patient ID: 8e77dd0b-932d-5790-9ba6-5c6df8434457 ====
+    Gender: female
+    Birth Date: 2092-10-30
+    Number of Encounters: 10
+    ==== Patient ID: e7e213ac-81c0-5c7f-8d57-81519132353e ====
+    Gender: female
+    Birth Date: 2058-08-16
+    Number of Encounters: 2
+    ==== Patient ID: 158f3a39-e3d7-5e7a-93aa-57af894aadd9 ====
+    Gender: female
+    Birth Date: 2104-10-28
+    Number of Encounters: 1
+    ==== Patient ID: f77a5b72-65fd-5b20-8cef-6b6be4791265 ====
+    Gender: female
+    Birth Date: 2084-04-05
+    Number of Encounters: 6
+    ==== Patient ID: dd773280-4157-5168-9481-3d29a5ff82d8 ====
+    Gender: female
+    Birth Date: 2084-11-30
+    Number of Encounters: 1
+    ==== Patient ID: 5ddeb201-5de6-5177-a116-fa82ce8ad2f2 ====
+    Gender: female
+    Birth Date: 2102-09-28
+    Number of Encounters: 1
+    ==== Patient ID: bc2a74ce-4069-5983-9423-1c175f7854d9 ====
+    Gender: female
+    Birth Date: 2108-06-19
+    Number of Encounters: 3
+    ==== Patient ID: 1bb918ba-e04e-5e7a-87ca-dbcbbb4c72c3 ====
+    Gender: female
+    Birth Date: 2105-02-17
+    Number of Encounters: 2
+    ==== Patient ID: e2beb281-c44f-579b-8211-a3749c549e92 ====
+    Gender: female
+    Birth Date: 2130-10-30
+    Number of Encounters: 2
+    ==== Patient ID: df756e08-6ea8-5d69-b918-67911945f827 ====
+    Gender: female
+    Birth Date: 2066-05-08
+    Number of Encounters: 2
+    ==== Patient ID: 91f25704-6153-5259-bdd7-2ca6478de14a ====
+    Gender: female
+    Birth Date: 2083-12-21
+    Number of Encounters: 8
+    Matching patients: 43
+    Save results to patient_search_results_female.csv (replaces any existing file) [y/n]? y
+    Results saved to patient_search_results_female.csv
 
-Print all locations
+Test searching by encounter ID:
 
     Select from the following options: 
     1. Search by patient
@@ -50,103 +236,24 @@ Print all locations
     3. Search by encounter
     4. Print all patients
     5. Print all locations
+    6. Search patients by gender
     0. Exit
-    > 5
-    ==== Location ID: dbba2bef-57a7-582f-8d86-a7a6d7fea258 ====
-    Location Name: Surgical Intensive Care Unit (SICU)
-    Number of Encounters: 33
-    ==== Location ID: 9aaa291e-bf3f-5cab-bae0-799e43da5ad5 ====
-    Location Name: Neuro Surgical Intensive Care Unit (Neuro SICU)
-    Number of Encounters: 4
-    ==== Location ID: 77b3f959-fa2c-5599-8713-a86815b29a4a ====
-    Location Name: Medical Intensive Care Unit (MICU)
-    Number of Encounters: 36
-    ==== Location ID: 73a95bb4-bc53-5ad9-ba8b-0cc7d99bc51f ====
-    Location Name: Unknown
-    Number of Encounters: 1
-    ==== Location ID: 0fc2d23b-0e5b-5f91-8369-6d37301fea51 ====
-    Location Name: Medicine
-    Number of Encounters: 77
-    ==== Location ID: 3f108faf-a803-5c58-8c3b-9a79e2c02bc7 ====
-    Location Name: Observation
-    Number of Encounters: 2
-    ==== Location ID: 00e4b7f2-1d93-5521-9dd9-cba8fa9461af ====
-    Location Name: Trauma SICU (TSICU)
-    Number of Encounters: 20
+    3
+    Enter encounter ID: 0eade521-5b02-50df-a02c-54f029bc0ba8
+    Encounter found
+    ==== Encounter ID: 0eade521-5b02-50df-a02c-54f029bc0ba8 ====
+    Patient ID: fa5fbf9c-23e3-5ef3-9cfb-24d20a950314
+    Gender: female
+    Birth Date: 2097-10-25
+    Number of Locations: 3
     ==== Location ID: 501cd59a-cd8a-5f98-8298-2ca9c897d59f ====
     Location Name: Emergency Department
-    Number of Encounters: 182
-    ==== Location ID: d82eeafd-5ac3-5765-8eb2-2b4153978abb ====
-    Location Name: Med/Surg/Trauma
-    Number of Encounters: 25
-    ==== Location ID: df3de283-871d-5380-bbb6-817937650feb ====
-    Location Name: Surgery/Trauma
-    Number of Encounters: 3
-    ==== Location ID: 26875036-4b73-57fc-944b-6ddfcd07d8e3 ====
-    Location Name: Neuro Intermediate
-    Number of Encounters: 1
-    ==== Location ID: 9152585d-31b9-50ca-9476-a4db49030917 ====
-    Location Name: Transplant
-    Number of Encounters: 39
-    ==== Location ID: 25fdf8f3-5c5e-517b-b732-8f4501f25c33 ====
-    Location Name: Medicine/Cardiology
-    Number of Encounters: 43
     ==== Location ID: dcde0b27-37b5-5ef1-8d7e-85d608901e2b ====
     Location Name: Medical/Surgical Intensive Care Unit (MICU/SICU)
-    Number of Encounters: 32
-    ==== Location ID: ecbf468a-22ec-5320-8e11-6ebcc918dad5 ====
-    Location Name: Cardiology Surgery Intermediate
-    Number of Encounters: 1
-    ==== Location ID: d4b315bc-5e39-5162-9d5c-dada4294b1a9 ====
-    Location Name: PACU
-    Number of Encounters: 25
-    ==== Location ID: f4ed77ed-3be3-5700-bc6a-3622ca10f90f ====
-    Location Name: Discharge Lounge
-    Number of Encounters: 36
-    ==== Location ID: 30fa4243-10dc-5b14-8819-e4785f8dd4a7 ====
-    Location Name: Coronary Care Unit (CCU)
-    Number of Encounters: 16
-    ==== Location ID: 7999fbb8-3413-5569-a2e8-b627c0b60b2d ====
-    Location Name: Cardiology
-    Number of Encounters: 1
-    ==== Location ID: 0483cba3-574b-58e3-a6a1-2eec0f3b707a ====
-    Location Name: Med/Surg
-    Number of Encounters: 48
-    ==== Location ID: 0c8de059-7250-5b94-b98d-0a079b28f06c ====
-    Location Name: Cardiac Surgery
-    Number of Encounters: 39
-    ==== Location ID: 7fabe959-1cae-5f68-a720-27c2975f8ec8 ====
-    Location Name: Cardiac Vascular Intensive Care Unit (CVICU)
-    Number of Encounters: 31
-    ==== Location ID: d80df646-f05d-5b0d-9838-6be5caed33db ====
-    Location Name: Medicine/Cardiology Intermediate
-    Number of Encounters: 1
-    ==== Location ID: ce894871-5616-57b1-9cf0-687c06efb1f0 ====
-    Location Name: Hematology/Oncology
-    Number of Encounters: 31
-    ==== Location ID: 7fc6d652-37b4-5812-9412-a1e397a11d7f ====
-    Location Name: Med/Surg/GYN
-    Number of Encounters: 13
-    ==== Location ID: 35f60a03-d022-5ad4-9952-6494d475fc09 ====
-    Location Name: Vascular
-    Number of Encounters: 20
-    ==== Location ID: 4dfa8a5c-f049-5266-b341-756d86fc0748 ====
-    Location Name: Neuro Stepdown
-    Number of Encounters: 3
-    ==== Location ID: 0e7530e9-f728-5f0f-a959-bfd148882219 ====
-    Location Name: Neurology
-    Number of Encounters: 46
-    ==== Location ID: 38348787-d473-591c-b2bc-3c02ddb8890e ====
-    Location Name: Psychiatry
-    Number of Encounters: 3
-    ==== Location ID: c69e109f-5540-5e58-98a8-32154d4c539d ====
-    Location Name: Emergency Department Observation
-    Number of Encounters: 26
-    ==== Location ID: 7f04d9ea-2eff-5944-97f1-cdc45ec531d4 ====
-    Location Name: Hematology/Oncology Intermediate
-    Number of Encounters: 23
+    ==== Location ID: 0fc2d23b-0e5b-5f91-8369-6d37301fea51 ====
+    Location Name: Medicine
 
-Search for patient ID that doesn't exist
+Test an invalid location:
 
     Select from the following options: 
     1. Search by patient
@@ -154,13 +261,13 @@ Search for patient ID that doesn't exist
     3. Search by encounter
     4. Print all patients
     5. Print all locations
+    6. Search patients by gender
     0. Exit
-    > 1
-    Enter patient ID: 
-    > nonExistent
-    Patient not found
+    2
+    Enter location ID: invalid
+    Location not found
 
-Run a command that doesn't exist
+Test an incorrect command:
 
     Select from the following options: 
     1. Search by patient
@@ -168,25 +275,51 @@ Run a command that doesn't exist
     3. Search by encounter
     4. Print all patients
     5. Print all locations
+    6. Search patients by gender
     0. Exit
-    > 6
+    12
     Invalid command.
 
-## Build and Run Commands
+## Experimental Results
 
-    g++ -std=c++17 *.cpp -o MIMICsearch
+We tested three different data sizes, small, medium, and large, on both our algorithms to measure time and memory usage. We added a timer that starts when the graph begins building, and ends when the graph is finished. We then measured the time it took to build the graph with each data size for each algorithm 10 times each and took the average, which is reported in Table 1. These measurements were conducted on a macOS Tahoe 26.5.1 with an Apple M2 chip and 8 GB memory. The compiler was Apple clang version 14.0.3 (clang-1403.0.22.14.1).
 
-    ./MIMICsearch
+ * *data_small:* 1,000 patients, 100 locations, 2,915 encounters.
+* *data_medium:* 10,000 patients, 300 locations, 29,838 encounters.
+* *data_large:* 100,000 patients, 1,000 locations, 299,402 encounters.
+
+| | Approach 1: Hash Map | Approach 2: Sorted Vector |
+| --- | --- | --- |
+| **Small** | 11.0147 ms // 3.98 MB | 14.2331 ms // 3.86 MB |
+| **Medium** | 108.177 ms // 23.45 MB | 148.087 ms // 22.49 MB |
+| **Large** | 1079.62 ms // 226.42 MB | 1578.31 ms // 216.21 MB |
 
 ## Current Status
 
-LAST UPDATED: **24 November 2026**
+LAST UPDATED: **30 November 2026**
 
 ### Work History
 
-The team worked on the main branch for this iteration, because the features we were building were core functionality requirements rather than enhancements. Team members communicated with each other when they pulled the most recent code, when they were working, what they modified, and when they pushed their updates to main.
+The team mostly worked on the main branch, although a feature branch was created for the ability to filter patients by fields beyond ID (in this case, gender). A pull request was created and approved for merging the feature branch into the main branch. Team members communicated with each other when they pulled code, when they were working, what they modified, and when they pushed their updates.
 
-**Relevant Commits:**
+**Relevant Commits from Iteration 4:**
+
+ * **Piper:** Implement second algorithm; implement benchmarking code
+   * cb9c6a27bf820f7d51c74a3da44b653956692b66
+   * 6042e9701280e84b170e5105e465ebcf06f1b657
+   * ab133bbe72eeb52e1c8bc0e844f730706c8a3ad0
+   * b748e88e2ca77e5029fbb56443de3b50f96936e9
+   * 4f961640c9d9746453de3b28317d8eb69d35c99f
+ * **Caroline:** Fix location/encounter print bug; implement search by location ID and encounter ID; oversee pull request for gender filtering and saving as .csv
+   * 63814c908e20f81c26122ece202db1e7900630a2
+   * 506964bbabf79203d039b5bd35629a6434b50a9b
+   * bf900dec029a1f086f2bfc9c22c4d11f79df0870
+   * c18b42ef9f183d82ad504c88b6505a9b95a2088d
+   * 5d7e3fd31c3ab6bd37684b1d4ca5b353c00ec43f
+ * **Kaycie:** Search patients by gender; save results as .csv file
+    * e64f92701990c6ba4e5ad4b9a3f6f4ed069f9ebb
+
+**Relevant Commits from Iteration 3:**
 
  * **Piper:** Load patients, locations, and encounters from MIMIC-IV FHIR; build graph
    * 1b004241667c878db3b573ad3fb127d65edf8ae7
@@ -195,12 +328,15 @@ The team worked on the main branch for this iteration, because the features we w
  * **Caroline:** Classes and file I/O functions; main flow of control loop, print functions, and search by patient ID
    * 1e416ce29f616af499d38c48da95dae3af84fd3f
    * 25cc628a10035b8d47323c832e1c448647b72ade
- * **Kaycie:** Kaycie had issues accessing a computer for this iteration and was not able to commit to the GitHub repository.
 
-### Progress Summary
+### Program Functionality Summary
 
-The program can read and store data from the MIMIC-IV dataset in a graph. The *searchPatient* function can take in a patient ID fron the user and return all relevant information associated with that patient, including information regarding their medical encounters and the locations of the encounters.
+The program can read and store data from the MIMIC-IV dataset in a graph. The *searchPatient* function can take in a patient ID fron the user and return all relevant information associated with that patient, including information regarding their medical encounters and the locations of the encounters. The *searchLocation* and *searchEncounter* functions do the same thing with location and encounter, respectively. The *searchPatientsByGender* function, in *main_hashmap.cpp*, can filter patients by gender. The *saveToFile* helper function, also in *main_hashmap.cpp*, can save the results of a filtering query into a .csv file. 
 
 ### Known Limitations
 
-The scope of the data is quite large, so for this iteration we have limited ourselves to three data sources: Patient, Location, and Encounter. Currently, some of the *print* features for the *Location* and *Encounter* classes do not work, because they rely on classes that are defined later in the code.  
+The scope of the data is quite large, so we have limited ourselves to three data sources: Patient, Location, and Encounter. Future work may include expanding to other data types, and expanding the fields able to be filtered on for patients.
+
+## Acknowledgements
+
+We used the external library nlohmann::json, found at https://github.com/nlohmann/json, to process JSON.
