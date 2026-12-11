@@ -3,17 +3,17 @@ This program is a search engine for the MIMIC-IV database, which contains clinic
 
 ## Build and Run Commands
 
-To run the hashmap version:
+To build the hashmap version:
 
-    g++ -std=c++17 -O2 main_hashmap.cpp -o program_hashmap
+    g++ -std=c++17 -O2 main_hashmap.cpp -o MIMICsearch
 
-    ./program_hashmap
+To build the sorted vector version:
 
-To run the sorted vector version:
+    g++ -std=c++17 -O2 main_sortedvector.cpp -o MIMICsearch
 
-    g++ -std=c++17 -O2 main_sortedvector.cpp -o program_sortedvector
+To run the build:
 
-    ./program_sortedvector
+    ./MIMICsearch
 
 To generate benchmarking data:
 
@@ -21,8 +21,7 @@ To generate benchmarking data:
 
 To run benchmarking tests:
 
-    ./program_hashmap <output_folder>
-    ./program_sortedvector <output_folder>
+    ./MIMICsearch <output_folder>
 
 ## Inputs
 
