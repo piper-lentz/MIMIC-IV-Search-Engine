@@ -285,8 +285,8 @@ Test an incorrect command:
 We tested three different data sizes, small, medium, and large, on both our algorithms to measure time and memory usage. We added a timer that starts when the graph begins building, and ends when the graph is finished. We then measured the time it took to build the graph with each data size for each algorithm 10 times each and took the average, which is reported in Table 1. These measurements were conducted on a macOS Tahoe 26.5.1 with an Apple M2 chip and 8 GB memory. The compiler was Apple clang version 14.0.3 (clang-1403.0.22.14.1).
 
  * *data_small:* 1,000 patients, 100 locations, 2,915 encounters.
-* *data_medium:* 10,000 patients, 300 locations, 29,838 encounters.
-* *data_large:* 100,000 patients, 1,000 locations, 299,402 encounters.
+ * *data_medium:* 10,000 patients, 300 locations, 29,838 encounters.
+ * *data_large:* 100,000 patients, 1,000 locations, 299,402 encounters.
 
 | | Approach 1: Hash Map | Approach 2: Sorted Vector |
 | --- | --- | --- |
@@ -337,6 +337,12 @@ The program can read and store data from the MIMIC-IV dataset in a graph. The *s
 
 The scope of the data is quite large, so we have limited ourselves to three data sources: Patient, Location, and Encounter. Future work may include expanding to other data types, and expanding the fields able to be filtered on for patients.
 
-## Acknowledgements
+## Acknowledgements and Citations
 
-We used the external library nlohmann::json, found at https://github.com/nlohmann/json, to process JSON.
+ * Bennett, A., Ulrich, H., Wiedekopf, J., Szul, P., Grimes, J., & Johnson, A. (2025). MIMIC-IV Clinical Database Demo on FHIR (version 2.1.0). PhysioNet. RRID:SCR_007345.
+
+ * Bennett AM, Ulrich H, van Damme P, Wiedekopf J, Johnson AE. MIMIC-IV on FHIR: converting a decade of in-patient data into an exchangeable, interoperable format. Journal of the American Medical Informatics Association. 2023 Apr 1;30(4):718-25. https://doi.org/10.1093/jamia/ocad002
+
+* Pollard, T., Moody, B. E., Lehman, L., Gow, B., Fernandes, C., Xie, C., Johnson, A., Mark, R. G., & Heldt, T. (2026). PhysioNet as a global platform for biomedical research. Nature Health. https://doi.org/10.1038/s44360-026-00096-z. Available from: https://pmc.ncbi.nlm.nih.gov/articles/PMC13641116/
+
+* nlohmann::json library, https://github.com/nlohmann/json
