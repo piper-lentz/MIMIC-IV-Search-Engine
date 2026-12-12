@@ -281,6 +281,10 @@ Test an incorrect command:
 
 ## Experimental Results
 
+Let P be the number of patients (lines in the patient file), L the number of locations (lines in the location file), E the number of encounters (lines in the encounter file), and K the total number of location references across all encounters (the sum of each encounter’s location list lengths). For binary search, n is the number of items in the sorted vector being searched (P for patients, L for locations). We assume that the character length of each line in the data files is bounded, so parsing one line takes O(1) time. Hash map lookups take O(1) time on average.
+
+The theoretical time complexity for the hash map was calculated to be O(P + L + E + K) on average. The theoretical time complexity for the sorted vectors was calculated to be O(P log P + L log L + E log P + K log L), with an additional O(log n) for searching patients or locations by ID. The theoretical space complexity for both algorithms was calculated to be O(P + L + E + K).
+
 We tested three different data sizes, small, medium, and large, on both our algorithms to measure time and memory usage. We added a timer that starts when the graph begins building, and ends when the graph is finished. We then measured the time it took to build the graph with each data size for each algorithm 10 times each and took the average, which is reported in Table 1. These measurements were conducted on a macOS Tahoe 26.5.1 with an Apple M2 chip and 8 GB memory. The compiler was Apple clang version 14.0.3 (clang-1403.0.22.14.1).
 
  * *data_small:* 1,000 patients, 100 locations, 2,915 encounters.
